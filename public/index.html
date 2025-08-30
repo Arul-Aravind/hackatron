@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability Research Assistant</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Remix Icon CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+    <style>
+        /* CSS variables for easy theming */
+        :root {
+            --bg-color: #F8F9F8;
+            --sidebar-bg: #FFFFFF;
+            --chat-bg: #FFFFFF;
+            --primary-green: #34A853;
+            --text-primary: #202124;
+            --text-secondary: #5F6368;
+            --button-bg: #F1F3F4;
+            --button-text: #3C4043;
+            --input-bg: #FFFFFF;
+            --border-color: #E0E0E0;
+            --font-family: 'Inter', sans-serif;
+            --transition-speed: 0.3s;
+        }
+        
+        /* Dark Mode Theme */
+        body.dark-mode {
+            --bg-color: #121212;
+            --sidebar-bg: #1E1E1E;
+            --chat-bg: #1E1E1E;
+            --text-primary: #E0E0E0;
+            --text-secondary: #9E9E9E;
+            --button-bg: #2C2C2C;
+            --button-text: #E0E0E0;
+            --input-bg: #2C2C2C;
+            --border-color: #333333;
+        }
+
+        /* Ultra Dark (Yield) Mode Theme */
+        body.ultra-dark-mode {
+            --bg-color: #000000;
+            --sidebar-bg: #101010;
+            --chat-bg: #101010;
+            --primary-green: #FF4136; /* Red secondary color */
+            --text-primary: #F5F5F5;
+            --text-secondary: #A0A0A0;
+            --button-bg: #222222;
+            --button-text: #F5F5F5;
+            --input-bg: #1A1A1A;
+            --border-color: #2A2A2A;
+        }
+
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 1.5rem;
+            transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+
+        /* Main App Header */
+        .app-header {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .app-header .logo {
+            font-size: 1.5rem;
+            color: var(--primary-green);
+            background-color: #E6F4EA;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+        }
+        
+        body.ultra-dark-mode .app-header .logo {
+             background-color: rgba(255, 65, 54, 0.1);
+        }
+
+        .app-header .title h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .app-header .title p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Mode Switcher */
+        .mode-switcher {
+            display: flex;
+            background-color: var(--button-bg);
+            border-radius: 999px;
+            padding: 0.25rem;
+            margin-bottom: 1.5rem;
+            max-width: 550px;
+            transition: background-color var(--transition-speed) ease;
+        }
+        .mode-switcher button {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: transparent;
+            color: var(--text-secondary);
+            transition: all var(--transition-speed) ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        .mode-switcher button.active {
+            background-color: var(--sidebar-bg);
+            color: var(--text-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Main App Layout */
+        .app-container {
+            display: flex;
+            gap: 1.5rem;
+            flex-grow: 1;
+            overflow: hidden;
+            background-color: var(--sidebar-bg);
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            transition: border-color var(--transition-speed) ease;
+        }
+
+        .sidebar-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-section h2 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-button {
+            background-color: var(--button-bg);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--button-text);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-button:hover {
+            background-color: rgba(0,0,0,0.1);
+        }
+        
+        .quick-questions ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .quick-questions li a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+
+        .quick-questions li a:hover {
+            color: var(--primary-green);
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--chat-bg);
+            padding: 1.5rem;
+            border-radius: 0 20px 20px 0;
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 1rem;
+        }
+        
+        .message {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .message.user-message {
+            justify-content: flex-end;
+        }
+
+        .message .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            transition: background-color var(--transition-speed) ease;
+        }
+        
+        .message.user-message .avatar {
+             background-color: #4285F4;
+        }
+        
+        body.ultra-dark-mode .message.user-message .avatar {
+            background-color: #B3E5FC;
+            color: #01579B;
+        }
+
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .user-message .message-content {
+            align-items: flex-end;
+        }
+
+        .message-text {
+            background-color: var(--bg-color);
+            padding: 1rem;
+            border-radius: 4px 16px 16px 16px;
+            max-width: 600px;
+            line-height: 1.5;
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        .user-message .message-text {
+            background-color: #E8F0FE;
+            border-radius: 16px 4px 16px 16px;
+        }
+
+        body.dark-mode .user-message .message-text {
+            background-color: #28354A;
+        }
+
+        body.ultra-dark-mode .user-message .message-text {
+            background-color: #37474F;
+        }
+        
+        .message-timestamp {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            padding: 0 0.25rem;
+        }
+
+        .chat-input-form {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            transition: border-color var(--transition-speed) ease;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            font-family: var(--font-family);
+            font-size: 1rem;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 2px rgba(52, 168, 83, 0.2);
+        }
+
+        body.ultra-dark-mode .chat-input:focus {
+            box-shadow: 0 0 0 2px rgba(255, 65, 54, 0.2);
+        }
+
+        .send-button {
+            background-color: var(--primary-green);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .send-button:hover {
+            background-color: #2e8b45;
+        }
+
+        body.ultra-dark-mode .send-button:hover {
+            background-color: #D32F2F;
+        }
+        
+        /* Temporary Message Styling */
+        .temp-message {
+            text-align: center;
+            font-style: italic;
+            color: var(--text-secondary);
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .fade-in { opacity: 1; }
+        .fade-out { opacity: 0; }
+
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="logo"><i class="ri-seedling-line"></i></div>
+        <div class="title">
+            <h1>Sustainability Research Assistant</h1>
+            <p>Soil & Land Management Expertise</p>
+        </div>
+    </header>
+    
+    <div class="mode-switcher">
+        <button id="mode-chatbot" class="active"><i class="ri-chat-3-line"></i> Chatbot</button>
+        <button id="mode-product"><i class="ri-barcode-line"></i> Product Analysis</button>
+        <button id="mode-yield"><i class="ri-line-chart-line"></i> Yield Production</button>
+    </div>
+
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <section class="sidebar-section">
+                <h2><i class="ri-stack-line"></i> Soil Types</h2>
+                <button class="sidebar-button">Clay Soil</button>
+                <button class="sidebar-button">Sandy Soil</button>
+                <button class="sidebar-button">Loam Soil</button>
+            </section>
+
+            <section class="sidebar-section">
+                <h2><i class="ri-earth-line"></i> Land Types</h2>
+                <button class="sidebar-button">Agricultural Land</button>
+                <button class="sidebar-button">Grassland</button>
+                <button class="sidebar-button">Forest Land</button>
+            </section>
+
+            <section class="sidebar-section quick-questions">
+                <h2><i class="ri-question-answer-line"></i> Quick Questions</h2>
+                <ul>
+                    <li><a href="#">What are sustainable practices for clay soil?</a></li>
+                    <li><a href="#">How can I improve carbon sequestration?</a></li>
+                    <li><a href="#">Best crops for sandy soil?</a></li>
+                    <li><a href="#">Forest conservation methods?</a></li>
+                    <li><a href="#">Agricultural land sustainability tips?</a></li>
+                </ul>
+            </section>
+        </aside>
+
+        <!-- Main Chat Panel -->
+        <main class="chat-panel">
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages will be dynamically added here -->
+                <div class="message">
+                    <div class="avatar">
+                        <i class="ri-sparkling-2-fill"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            Hello! I'm your sustainability research assistant. I can help you with information about soil types, land management, and sustainable practices. What would you like to learn about today?
+                        </div>
+                        <div class="message-timestamp">Just now</div>
+                    </div>
+                </div>
+            </div>
+            
+            <form class="chat-input-form" id="chat-form">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Ask about soil types, sustainable practices, or land management...">
+                <button type="submit" class="send-button">
+                    <i class="ri-send-plane-fill"></i>
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const sidebarButtons = document.querySelectorAll('.sidebar-button');
+        const quickQuestionLinks = document.querySelectorAll('.quick-questions a');
+        const modeChatbotBtn = document.getElementById('mode-chatbot');
+        const modeProductBtn = document.getElementById('mode-product');
+        const modeYieldBtn = document.getElementById('mode-yield');
+
+
+        // --- State ---
+        let currentMode = 'chatbot';
+
+        // --- API Endpoint ---
+        const API_ENDPOINT = 'https://asia-south1-newdep-b25d3.cloudfunctions.net/sustainabilityAdvisor';
+
+        // --- Functions ---
+        const addMessage = (text, sender) => {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            if (sender === 'user') messageDiv.classList.add('user-message');
+
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const avatarIcon = sender === 'bot' ? '<i class="ri-sparkling-2-fill"></i>' : '<i class="ri-user-fill"></i>';
+
+            messageDiv.innerHTML = `
+                <div class="avatar">${avatarIcon}</div>
+                <div class="message-content">
+                    <div class="message-text">${text.replace(/\n/g, '<br>')}</div>
+                    <div class="message-timestamp">${timestamp}</div>
+                </div>`;
+            
+            if (sender === 'user') {
+                const content = messageDiv.querySelector('.message-content');
+                const avatar = messageDiv.querySelector('.avatar');
+                messageDiv.innerHTML = '';
+                messageDiv.appendChild(content);
+                messageDiv.appendChild(avatar);
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+        
+        const showTypingIndicator = () => {
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.classList.add('message');
+            typingDiv.innerHTML = `<div class="avatar"><i class="ri-sparkling-2-fill"></i></div><div class="message-content"><div class="message-text">Analyzing...</div></div>`;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+        
+        const showTemporaryMessage = (text) => {
+            const tempDiv = document.createElement('div');
+            tempDiv.classList.add('temp-message');
+            tempDiv.textContent = text;
+            chatMessages.appendChild(tempDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Fade in
+            setTimeout(() => tempDiv.classList.add('fade-in'), 10);
+            
+            // Fade out and remove
+            setTimeout(() => tempDiv.classList.add('fade-out'), 2000);
+            setTimeout(() => tempDiv.remove(), 2500);
+        };
+
+        const removeTypingIndicator = () => document.getElementById('typing-indicator')?.remove();
+
+        const handleSend = async (messageText) => {
+            const message = messageText.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            if (chatInput.value) chatInput.value = '';
+            showTypingIndicator();
+
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        questions: [message],
+                        mode: currentMode 
+                    })
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+
+                const data = await response.json();
+                const answer = data.answers?.[0] || "I couldn't find an answer to that question.";
+                
+                removeTypingIndicator();
+                addMessage(answer, 'bot');
+
+            } catch (error) {
+                removeTypingIndicator();
+                console.error('Fetch error:', error);
+                addMessage('Sorry, I encountered an error. Please check the console for details.', 'bot');
+            }
+        };
+        
+        const setMode = (mode) => {
+            if (currentMode === mode) return; 
+            
+            currentMode = mode;
+            
+            // Reset all buttons and body classes
+            document.body.classList.remove('dark-mode', 'ultra-dark-mode');
+            modeChatbotBtn.classList.remove('active');
+            modeProductBtn.classList.remove('active');
+            modeYieldBtn.classList.remove('active');
+
+            if (mode === 'chatbot') {
+                modeChatbotBtn.classList.add('active');
+                chatInput.placeholder = 'Ask about soil types, sustainable practices...';
+                showTemporaryMessage("Welcome back! Let us make the world greener");
+            } else if (mode === 'product_analysis') {
+                document.body.classList.add('dark-mode');
+                modeProductBtn.classList.add('active');
+                chatInput.placeholder = 'Enter a product name or description for analysis...';
+                showTemporaryMessage("Initializing research mode...");
+            } else if (mode === 'yield_production') {
+                document.body.classList.add('ultra-dark-mode');
+                modeYieldBtn.classList.add('active');
+                chatInput.placeholder = 'Enter location, crop, soil type...';
+                showTemporaryMessage("Ultra research mode activated");
+            }
+        };
+
+        // --- Event Listeners ---
+        chatForm.addEventListener('submit', (e) => { e.preventDefault(); handleSend(chatInput.value); });
+        sidebarButtons.forEach(button => button.addEventListener('click', () => handleSend(`Tell me more about ${button.textContent}.`)));
+        quickQuestionLinks.forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); handleSend(link.textContent); }));
+        modeChatbotBtn.addEventListener('click', () => setMode('chatbot'));
+        modeProductBtn.addEventListener('click', () => setMode('product_analysis'));
+        modeYieldBtn.addEventListener('click', () => setMode('yield_production'));
+
+    </script>
+</body>
+</html>
